@@ -1,0 +1,26 @@
+name: Validar Arena BR
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Reconstruir fonte
+        run: |
+          cat arena_br.py.gz.b64.part?? | base64 --decode | gzip -t
+          cat arena_br.py.gz.b64.part?? | base64 --decode | gzip --decompress > arena_br.py
+      - name: Verificar sintaxe
+        run: python3 -m py_compile arena_br.py
+      - name: Testar uma partida sem interface
+        run: python3 arena_br.py --treinar 1 --ias 4 --simples
+      - name: Publicar fonte reconstruída
+        uses: actions/upload-artifact@v4
+        with:
+          name: arena-br-v2-fonte
+          path: arena_br.py
+          retention-days: 14
